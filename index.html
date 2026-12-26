@@ -218,11 +218,68 @@
                     <p id="pinError" class="hidden text-xs font-bold text-rose-600 mt-1.5 flex items-center gap-1">
                         <i class="fa-solid fa-triangle-exclamation"></i> رمز الدخول غير صحيح
                     </p>
-                    <p class="text-[11px] text-slate-400 mt-2 text-center">الرمز الافتراضي: <span class="code-font font-bold text-slate-600">1234</span></p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
                     <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">تأكيد الدخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin PIN Settings Modal (Admin Only) -->
+    <div id="pinSettingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-key text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-900 text-base">تغيير رمز التحكم</h2>
+                        <p class="text-xs text-slate-500">اختر رمزاً سرياً جديداً (4 إلى 8 أرقام)</p>
+                    </div>
+                </div>
+                <button onclick="closePinSettingsModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitPinSettings(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">الرمز السري الجديد</label>
+                    <input
+                        id="newPinInput"
+                        type="password"
+                        inputmode="numeric"
+                        minlength="4"
+                        maxlength="8"
+                        pattern="[0-9]{4,8}"
+                        placeholder="••••"
+                        class="w-full text-center code-font text-xl tracking-[0.4em] py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+                        required
+                    >
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">تأكيد الرمز السري الجديد</label>
+                    <input
+                        id="confirmPinInput"
+                        type="password"
+                        inputmode="numeric"
+                        minlength="4"
+                        maxlength="8"
+                        pattern="[0-9]{4,8}"
+                        placeholder="••••"
+                        class="w-full text-center code-font text-xl tracking-[0.4em] py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none"
+                        required
+                    >
+                    <p id="pinSettingsError" class="hidden text-xs font-bold text-rose-600 mt-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i> الرمزان غير متطابقين أو أقل من 4 أرقام
+                    </p>
+                </div>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closePinSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">حفظ الرمز</button>
                 </div>
             </form>
         </div>
@@ -339,7 +396,7 @@
         let currentUser = null;
         let isAdmin = false;
         let activeDealer = null;
-        let adminPin = '1234';
+        let adminPin = localStorage.getItem('onprint_admin_pin') || '1234';
         let products = [];
         let dealers = [];
         let deleteTargetId = null;
@@ -669,6 +726,49 @@
                 showToast('تم الدخول إلى وضع المتحكم');
             } else {
                 document.getElementById('pinError').classList.remove('hidden');
+            }
+        };
+
+        // Admin PIN Settings Modal
+        window.openPinSettingsModal = function() {
+            if (!isAdmin) return;
+            document.getElementById('newPinInput').value = '';
+            document.getElementById('confirmPinInput').value = '';
+            document.getElementById('pinSettingsError').classList.add('hidden');
+            document.getElementById('pinSettingsModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newPinInput').focus(), 100);
+        };
+
+        window.closePinSettingsModal = () => document.getElementById('pinSettingsModal').classList.add('hidden');
+
+        window.submitPinSettings = async function(e) {
+            e.preventDefault();
+            if (!isAdmin) return;
+            const newPin = document.getElementById('newPinInput').value.trim();
+            const confirmPin = document.getElementById('confirmPinInput').value.trim();
+            const errEl = document.getElementById('pinSettingsError');
+
+            if (!/^\d{4,8}$/.test(newPin) || newPin !== confirmPin) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            adminPin = newPin;
+            try {
+                localStorage.setItem('onprint_admin_pin', newPin);
+            } catch (_) {}
+
+            try {
+                if (db && currentUser) {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
+                    await setDoc(settingsRef, { adminPin: newPin, updatedAt: Date.now() }, { merge: true });
+                }
+                closePinSettingsModal();
+                showToast('تم تحديث رمز التحكم بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تم الحفظ محلياً وتعذر المزامنة مع السحابة', true);
             }
         };
 
@@ -1034,6 +1134,9 @@
                 onSnapshot(settingsRef, (snap) => {
                     if (snap.exists() && snap.data().adminPin) {
                         adminPin = String(snap.data().adminPin);
+                        try {
+                            localStorage.setItem('onprint_admin_pin', adminPin);
+                        } catch (_) {}
                     }
                 }, (err) => console.error("Settings snapshot error:", err));
 
