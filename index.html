@@ -3,436 +3,385 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>كتالوج وتسعير أون برنت | ON PRINT</title>
-    <!-- Tailwind CSS -->
+    <title>أون برنت | كتالوج وتسعير الطباعة والدعاية</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Font: Cairo & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        cairo: ['Cairo', 'sans-serif'],
-                        mono: ['Inter', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0284c7',
-                            600: '#0369a1',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; }
+        * { font-family: 'Cairo', sans-serif; }
+        body { background-color: #f4f7fa; color: #0f172a; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .code-font { font-family: 'Inter', monospace; letter-spacing: 0.03em; }
-        .product-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
-        .product-card:active { transform: scale(0.99); }
-        .product-img-wrap {
-            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        .brand-gradient {
+            background: linear-gradient(135deg, #0d90bc 0%, #0b6e94 48%, #d10074 100%);
+        }
+        .brand-accent-bar {
+            background: linear-gradient(90deg, #0d90bc 0%, #6ab42d 50%, #d10074 100%);
+        }
+        .product-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px -10px rgba(13, 144, 188, 0.22);
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
+<body class="min-h-screen flex flex-col">
+    <!-- شريط الهوية العلوي -->
+    <div class="h-1.5 w-full brand-accent-bar"></div>
 
-    <!-- Top Sticky Header -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <!-- Brand -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
-                    <i class="fa-solid fa-print text-lg text-sky-400"></i>
+    <!-- الهيدر الثابت -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- الشعار + رفع الشعار -->
+            <div class="flex items-center gap-3">
+                <div class="relative group">
+                    <div id="brandLogoBox" class="w-12 h-12 rounded-2xl bg-[#0d90bc]/10 border border-[#0d90bc]/25 flex items-center justify-center overflow-hidden">
+                        <span class="font-black text-[#0d90bc] text-lg">OP</span>
+                    </div>
+                    <button id="quickLogoBtn" onclick="openModal('brandSettingsModal')" title="تغيير الشعار"
+                        class="hidden -bottom-1 -left-1 absolute w-6 h-6 rounded-full bg-[#d10074] text-white text-[10px] items-center justify-center shadow">
+                        <i class="fa-solid fa-camera"></i>
+                    </button>
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-base sm:text-lg leading-tight text-slate-900">أون برنت <span class="text-sky-600 code-font text-sm">ON PRINT</span></h1>
-                    <p class="text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
-                        <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-                        <span id="syncStatus">جاري الاتصال...</span>
-                    </p>
+                    <h1 class="font-black text-base sm:text-lg text-slate-900 leading-tight">أون برنت <span class="text-[#0d90bc]">ON PRINT</span></h1>
+                    <p id="roleBadge" class="text-[11px] font-bold text-slate-500">وضع الزائر</p>
                 </div>
             </div>
 
-            <!-- Role / Auth Control -->
-            <div class="flex items-center gap-2">
-                <span id="roleBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                    <i class="fa-solid fa-eye"></i> مشاهد
-                </span>
+            <!-- البحث -->
+            <div class="flex-1 min-w-[200px] max-w-md order-3 sm:order-2 w-full sm:w-auto">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input id="searchInput" type="text" oninput="renderProducts()" placeholder="ابحث باسم المنتج أو الكود..."
+                        class="w-full pr-10 pl-4 py-2 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:border-[#0d90bc] focus:bg-white">
+                </div>
+            </div>
 
-                <button id="dealersBtn" onclick="openDealersModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition" title="إدارة التجار والخصومات">
-                    <i class="fa-solid fa-users-gear text-sm"></i>
-                    <span class="hidden md:inline">التجار</span>
+            <!-- أزرار التحكم والسلة -->
+            <div class="flex items-center gap-2 order-2 sm:order-3">
+                <button id="addProductBtn" onclick="openAddProductModal()"
+                    class="hidden px-3 py-2 rounded-xl bg-[#6ab42d] hover:bg-[#5aa024] text-white text-xs font-extrabold items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-plus"></i><span>إضافة منتج</span>
                 </button>
-
-                <button id="cloudSettingsBtn" onclick="openCloudSettingsModal()" class="hidden p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition" title="ربط قاعدة بيانات السحابة">
+                <button id="manageCatsBtn" onclick="openCategoriesModal()"
+                    class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-layer-group"></i><span>الأقسام</span>
+                </button>
+                <button id="brandSettingsBtn" onclick="openModal('brandSettingsModal')"
+                    class="hidden px-3 py-2 rounded-xl bg-[#d10074] hover:bg-[#b50064] text-white text-xs font-extrabold items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-palette"></i><span>الشعار والواتس</span>
+                </button>
+                <button id="dealersBtn" onclick="openDealersModal()"
+                    class="hidden px-3 py-2 rounded-xl bg-[#0d90bc] hover:bg-[#0b799e] text-white text-xs font-extrabold items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-users-gear"></i><span>التجار</span>
+                </button>
+                <button onclick="openModal('cloudSettingsModal')" title="حالة السحابة"
+                    class="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0d90bc] flex items-center justify-center">
                     <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
                 </button>
-
-                <button id="pinSettingsBtn" onclick="openPinSettingsModal()" class="hidden p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" title="تغيير رمز التحكم">
-                    <i class="fa-solid fa-key text-sm"></i>
+                <button id="authBtn" onclick="handleAuthButton()"
+                    class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-right-to-bracket"></i><span>دخول</span>
                 </button>
-
-                <button id="roleToggleBtn" onclick="handleRoleToggle()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95">
-                    <i id="roleBtnIcon" class="fa-solid fa-right-to-bracket"></i>
-                    <span id="roleBtnText">دخول</span>
+                <button onclick="openCartModal()"
+                    class="relative px-3.5 py-2 rounded-xl bg-[#0d90bc] hover:bg-[#0b799e] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>السلة</span>
+                    <span id="cartCount" class="px-1.5 py-0.5 rounded-full bg-[#d10074] text-white text-[10px] font-black">0</span>
                 </button>
             </div>
         </div>
 
-        <!-- Search Bar Only -->
-        <div class="max-w-5xl mx-auto px-4 pb-3.5">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-base"></i>
-                <input
-                    id="searchInput"
-                    type="text"
-                    placeholder="ابحث بالكود (مثل BOX-VIP-15) أو اسم المنتج..."
-                    class="w-full pl-11 pr-11 py-3.5 rounded-2xl bg-slate-100 border border-slate-200 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/15 outline-none text-sm sm:text-base font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-medium transition shadow-inner"
-                    oninput="renderProducts()"
-                >
-                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
-                    <i class="fa-solid fa-circle-xmark text-lg"></i>
-                </button>
-            </div>
+        <!-- شريط الأقسام -->
+        <div class="border-t border-slate-100 bg-white">
+            <div id="categoryTabs" class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center gap-2"></div>
         </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-5xl mx-auto px-4 pt-4">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-sky-50 border border-sky-200/70 rounded-xl px-3.5 py-2.5 text-xs text-sky-900">
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-6">
+        <!-- بانر الرئيسية الدعائي -->
+        <section id="homeHeroSection" class="relative rounded-3xl overflow-hidden brand-gradient text-white shadow-lg">
+            <img id="heroBannerImg" src="" alt="بانر أون برنت" class="hidden absolute inset-0 w-full h-full object-cover">
+            <div id="heroBannerOverlay" class="hidden absolute inset-0 bg-slate-950/55"></div>
+
+            <div class="relative z-10 p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="max-w-2xl space-y-3">
+                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur text-xs font-extrabold">
+                        <i class="fa-solid fa-sparkles text-[#6ab42d]"></i>
+                        تشكيلة متكاملة من حلول الطباعة والدعاية والإعلان
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black leading-tight">
+                        جودة طباعة احترافية وتسعير واضح للتجار والعملاء
+                    </h2>
+                    <p class="text-sm sm:text-base text-white/90 leading-relaxed">
+                        لافتات إعلانية، مطبوعات دعائية، ورقيات، طباعة أقمشة وستاير سبلميشن و DTF، أختام وأكلاشيهات، دروع وأطقم مكتب، مجات وهدايا سنوية، وتابلوهات.
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                        <button onclick="selectCategory('all')" class="px-4 py-2 rounded-xl bg-white text-slate-900 text-xs font-black hover:bg-slate-100">
+                            تصفح الكتالوج
+                        </button>
+                        <button id="heroBannerUploadBtn" onclick="openModal('brandSettingsModal')"
+                            class="hidden px-4 py-2 rounded-xl bg-[#6ab42d] hover:bg-[#5aa024] text-white text-xs font-black items-center gap-1.5">
+                            <i class="fa-solid fa-image"></i><span>تغيير صورة الهيدر</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بطاقات عرض سريعة -->
+                <div id="heroShowcaseCards" class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto"></div>
+            </div>
+        </section>
+
+        <!-- شريط حالة التاجر -->
+        <div id="dealerBanner" class="hidden rounded-2xl bg-[#6ab42d]/15 border border-[#6ab42d]/40 px-4 py-3 flex items-center justify-between text-xs sm:text-sm font-extrabold text-slate-800">
             <div class="flex items-center gap-2">
-                <i class="fa-solid fa-circle-info text-sky-600 text-sm shrink-0"></i>
-                <span>أي صورة بها تكرار لنفس المنتج هي للعرض فقط وتسعيرها <strong>للقطعة الواحدة</strong>، عدا البوكسات المجمعة فهي <strong>آيتم واحد</strong>.</span>
+                <i class="fa-solid fa-badge-percent text-[#6ab42d] text-base"></i>
+                <span id="dealerBannerText">أنت مسجل كحساب تاجر</span>
             </div>
-            <div class="font-bold text-sky-800 bg-white/80 px-2.5 py-1 rounded-lg border border-sky-200/60" id="countBadge">
-                0 منتج
-            </div>
+            <button onclick="logoutRole()" class="text-[#d10074] hover:underline">خروج</button>
         </div>
 
-        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-
-        <div id="emptyState" class="hidden text-center py-16 px-4">
-            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
-                <i class="fa-solid fa-box-open"></i>
+        <!-- شبكة المنتجات -->
+        <section>
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="sectionTitle" class="text-lg sm:text-xl font-black text-slate-900">جميع المنتجات</h3>
+                <span id="productsCount" class="text-xs font-bold text-slate-500">0 منتج</span>
             </div>
-            <h3 class="font-bold text-slate-700 text-base mb-1">لا توجد منتجات مطابقة</h3>
-            <p class="text-sm text-slate-500">جرّب البحث بكود آخر أو باسم المنتج</p>
-        </div>
+            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </section>
     </main>
 
-    <!-- Floating Add Button (Admin Only) -->
-    <button id="fabAddBtn" onclick="openProductModal()" class="hidden fixed bottom-5 left-5 z-30 inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold shadow-lg shadow-sky-600/30 transition active:scale-95">
-        <i class="fa-solid fa-plus text-lg"></i>
-        <span>إضافة منتج</span>
-    </button>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-bold shadow-xl flex items-center gap-2 whitespace-nowrap">
-        <i id="toastIcon" class="fa-solid fa-check-circle text-emerald-400"></i>
-        <span id="toastMsg">تم بنجاح</span>
-    </div>
-
-    <!-- Add / Edit Product Modal (Admin Only) -->
-    <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 my-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-                        <i class="fa-solid fa-box-open text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 id="productModalTitle" class="font-extrabold text-slate-900 text-base">إضافة منتج جديد</h2>
-                        <p class="text-xs text-slate-500">أدخل بيانات المنتج والرمز والسعر</p>
-                    </div>
-                </div>
-                <button onclick="closeProductModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form onsubmit="submitProductForm(event)" class="space-y-3">
-                <input id="editProductId" type="hidden">
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">كود المنتج *</label>
-                        <input id="formCode" type="text" required placeholder="مثال: BOX-NEW-01" class="w-full code-font px-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-xs font-bold uppercase">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">السعر (ج.م)</label>
-                        <input id="formPrice" type="number" min="0" step="any" placeholder="مثال: 350" class="w-full code-font px-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-xs font-bold">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم المنتج *</label>
-                    <input id="formName" type="text" required placeholder="مثال: بوكس هدايا خشبي فاخر" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-xs font-bold">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">وحدة التسعير</label>
-                    <select id="formUnit" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-xs font-bold bg-white">
-                        <option value="للقطعة">للقطعة</option>
-                        <option value="آيتم واحد (بوكس)">آيتم واحد (بوكس)</option>
-                        <option value="طقم (بدون بوكس)">طقم (بدون بوكس)</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">ملاحظات</label>
-                    <input id="formNotes" type="text" placeholder="مثال: يشمل الحفر بالليزر" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 outline-none text-xs font-bold">
-                </div>
-
-                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <label class="text-xs font-bold text-slate-700">صورة المنتج</label>
-                        <button type="button" onclick="clearFormImage()" class="text-[11px] font-bold text-rose-600 hover:underline">إزالة الصورة</button>
-                    </div>
-                    <div class="flex items-center gap-3">
-                        <div id="formImagePreview" class="w-16 h-16 rounded-xl bg-white border border-slate-300 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
-                            <i class="fa-regular fa-image text-xl"></i>
-                        </div>
-                        <div class="flex-1 space-y-1.5">
-                            <input id="formImageFile" type="file" accept="image/*" onchange="handleFormImageFile(event)" class="block w-full text-[11px] text-slate-600 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100">
-                            <input id="formImageUrl" type="url" oninput="handleImageUrlInput()" placeholder="أو الصق رابط صورة مباشر..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] outline-none focus:border-sky-500">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="closeProductModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                    <button id="saveProductBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition">حفظ المنتج</button>
-                </div>
-            </form>
+    <!-- فوتر -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-bold">
+            <span>أون برنت ON PRINT — جميع الحقوق محفوظة</span>
+            <span class="text-[#0d90bc]">الأسعار قابلة للتحديث اللحظي عبر السحابة</span>
         </div>
-    </div>
+    </footer>
 
-    <!-- Delete Confirmation Modal (Admin Only) -->
-    <div id="deleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h2 class="font-extrabold text-slate-900 text-base mb-1">حذف المنتج</h2>
-            <p class="text-xs text-slate-500 mb-5">هل أنت متأكد من حذف المنتج <strong id="deleteTargetName" class="code-font text-slate-800"></strong>؟</p>
-            <div class="flex gap-2">
-                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                <button onclick="confirmDeleteProduct()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">تأكيد الحذف</button>
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-xl"></div>
+
+    <!-- مودال تكبير صورة المنتج -->
+    <div id="lightboxModal" onclick="closeModal('lightboxModal')" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full bg-slate-950 rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+            <button onclick="closeModal('lightboxModal')" class="absolute top-3 left-3 z-10 w-9 h-9 rounded-full bg-black/70 text-white hover:bg-black flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightboxImg" src="" alt="" class="w-full max-h-[75vh] object-contain bg-black">
+            <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+                <span id="lightboxTitle" class="font-extrabold text-sm"></span>
+                <span id="lightboxCode" class="text-xs font-bold text-[#0d90bc]"></span>
             </div>
         </div>
     </div>
 
-    <!-- Admin PIN Login Modal -->
-    <div id="pinModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                        <i class="fa-solid fa-shield-halved text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-slate-900 text-base">تسجيل الدخول</h2>
-                        <p class="text-xs text-slate-500">متحكم رئيسي أو حساب تاجر</p>
-                    </div>
-                </div>
-                <button onclick="closePinModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+    <!-- مودال تسجيل الدخول -->
+    <div id="authModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">تسجيل الدخول</h3>
+                <button onclick="closeModal('authModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
-
-            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4">
-                <button type="button" id="tabDealer" onclick="switchLoginTab('dealer')" class="py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
-                    <i class="fa-solid fa-store ml-1"></i> دخول تاجر
-                </button>
-                <button type="button" id="tabAdmin" onclick="switchLoginTab('admin')" class="py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition">
-                    <i class="fa-solid fa-user-shield ml-1"></i> متحكم رئيسي
-                </button>
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                <button id="tabAdmin" onclick="switchAuthTab('admin')" class="py-2 rounded-lg text-xs font-black bg-white text-[#0d90bc] shadow-sm">متحكم رئيسي</button>
+                <button id="tabDealer" onclick="switchAuthTab('dealer')" class="py-2 rounded-lg text-xs font-black text-slate-600">حساب تاجر</button>
             </div>
-
-            <form id="dealerLoginForm" onsubmit="submitDealerLogin(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم (يوزر التاجر)</label>
-                    <input id="dealerUserInput" type="text" placeholder="مثال: ahmed2026" class="w-full code-font px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-bold" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-                    <input id="dealerPassInput" type="password" placeholder="••••••" class="w-full code-font px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none text-sm font-bold" required>
-                </div>
-                <p id="dealerError" class="hidden text-xs font-bold text-rose-600 flex items-center gap-1">
-                    <i class="fa-solid fa-triangle-exclamation"></i> بيانات الدخول غير صحيحة أو الحساب موقوف
-                </p>
-                <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">دخول التاجر</button>
-                </div>
-            </form>
-
-            <form id="adminLoginForm" onsubmit="submitPinLogin(event)" class="hidden space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1.5">رمز الدخول (PIN)</label>
-                    <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="w-full text-center code-font text-2xl tracking-[0.5em] py-3 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" required>
-                    <p id="pinError" class="hidden text-xs font-bold text-rose-600 mt-1.5 flex items-center gap-1">
-                        <i class="fa-solid fa-triangle-exclamation"></i> رمز الدخول غير صحيح
-                    </p>
-                </div>
-                <div class="flex gap-2">
-                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">تأكيد الدخول</button>
-                </div>
-            </form>
+            <div id="adminAuthBox" class="space-y-3">
+                <label class="block text-xs font-bold text-slate-700">رمز التحكم</label>
+                <input id="adminPinInput" type="password" placeholder="أدخل رمز التحكم"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0d90bc]">
+                <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-[#0d90bc] hover:bg-[#0b799e] text-white text-sm font-black">دخول المتحكم</button>
+            </div>
+            <div id="dealerAuthBox" class="hidden space-y-3">
+                <label class="block text-xs font-bold text-slate-700">كود التاجر</label>
+                <input id="dealerCodeInput" type="text" placeholder="مثال: DLR-101"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#6ab42d]">
+                <button onclick="loginDealer()" class="w-full py-2.5 rounded-xl bg-[#6ab42d] hover:bg-[#5aa024] text-white text-sm font-black">دخول التاجر</button>
+            </div>
         </div>
     </div>
 
-    <!-- Admin PIN Settings Modal -->
-    <div id="pinSettingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <i class="fa-solid fa-key text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-slate-900 text-base">تغيير رمز التحكم</h2>
-                        <p class="text-xs text-slate-500">اختر رمزاً سرياً جديداً (4 إلى 8 أرقام)</p>
-                    </div>
+    <!-- مودال إضافة/تعديل منتج -->
+    <div id="productModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="productModalTitle" class="font-black text-base text-slate-900">إضافة منتج</h3>
+                <button onclick="closeModal('productModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input id="editProductId" type="hidden">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
+                    <select id="prodCategory" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
                 </div>
-                <button onclick="closePinSettingsModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الكود</label>
+                    <input id="prodCode" type="text" placeholder="OP-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج</label>
+                <input id="prodName" type="text" placeholder="مثال: بنر فليكس 440 جرام" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">السعر (ج.م)</label>
+                    <input id="prodPrice" type="number" min="0" step="0.5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
+                    <input id="prodUnit" type="text" placeholder="للمتر / للقطعة / للألف" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
             </div>
 
-            <form onsubmit="submitPinSettings(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">الرمز السري الجديد</label>
-                    <input id="newPinInput" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="••••" class="w-full text-center code-font text-xl tracking-[0.4em] py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">تأكيد الرمز السري الجديد</label>
-                    <input id="confirmPinInput" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" placeholder="••••" class="w-full text-center code-font text-xl tracking-[0.4em] py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none" required>
-                    <p id="pinSettingsError" class="hidden text-xs font-bold text-rose-600 mt-1.5 flex items-center gap-1">
-                        <i class="fa-solid fa-triangle-exclamation"></i> الرمزان غير متطابقين أو أقل من 4 أرقام
-                    </p>
-                </div>
-                <div class="flex gap-2 pt-1">
-                    <button type="button" onclick="closePinSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">حفظ الرمز</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Dealers Management Modal -->
-    <div id="dealersModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 my-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                        <i class="fa-solid fa-users-gear text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-slate-900 text-base">إدارة التجار والخصومات</h2>
-                        <p class="text-xs text-slate-500">أضف يوزر تاجر وحدد نسبة خصمه التجاري</p>
-                    </div>
-                </div>
-                <button onclick="closeDealersModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form onsubmit="submitAddDealer(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 mb-4 space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم التاجر / المحل *</label>
-                        <input id="newDealerName" type="text" placeholder="مثال: مكتبة النور" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">نسبة الخصم (%) *</label>
-                        <input id="newDealerDiscount" type="number" min="1" max="90" step="any" placeholder="مثال: 15" required class="w-full code-font px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-emerald-500">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم المستخدم (يوزر) *</label>
-                        <input id="newDealerUser" type="text" placeholder="مثال: noor2026" required class="w-full code-font px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 mb-1">كلمة المرور *</label>
-                        <input id="newDealerPass" type="text" placeholder="مثال: 5566" required class="w-full code-font px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold outline-none focus:border-emerald-500">
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-user-plus"></i> إضافة تاجر جديد
-                </button>
-            </form>
-
-            <div class="max-h-60 overflow-y-auto space-y-2 pr-0.5" id="dealersListContainer"></div>
-        </div>
-    </div>
-
-    <!-- Cloud Connection Settings Modal -->
-    <div id="cloudModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 my-auto">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-                        <i class="fa-solid fa-cloud text-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-extrabold text-slate-900 text-base">إعدادات ربط السحابة</h2>
-                        <p class="text-xs text-slate-500">الصق كود الربط ليتم الاتصال فوراً</p>
-                    </div>
-                </div>
-                <button onclick="closeCloudSettingsModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <form onsubmit="submitCloudSettings(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">معرف التطبيق / المشروع (App ID)</label>
-                    <input id="cloudAppIdInput" type="text" placeholder="مثال: onprint-catalog-app" class="w-full code-font px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-xs font-bold" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">كود إعدادات السحابة (JSON Config)</label>
-                    <textarea id="cloudConfigInput" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full code-font px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-[11px] leading-relaxed" dir="ltr"></textarea>
-                    <p id="cloudConfigError" class="hidden text-xs font-bold text-rose-600 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-triangle-exclamation"></i> صيغة الكود غير صحيحة، تأكد من أنه بصيغة JSON سليمة
-                    </p>
-                </div>
-                <div class="flex flex-wrap gap-2 pt-1">
-                    <button type="button" onclick="clearCloudSettings()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition">إلغاء الربط</button>
-                    <button type="button" onclick="closeCloudSettingsModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">إغلاق</button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-plug"></i> حفظ والربط الآن
+            <!-- رفع صورة المنتج -->
+            <div class="space-y-2 pt-1">
+                <label class="block text-xs font-bold text-slate-700">صورة المنتج</label>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#0d90bc]/10 text-[#0d90bc] border border-[#0d90bc]/30 text-xs font-extrabold flex items-center gap-1.5 hover:bg-[#0d90bc]/20">
+                        <i class="fa-solid fa-upload"></i><span>رفع من الجهاز</span>
+                        <input id="prodImageFile" type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="clearProductImage()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+                        إزالة الصورة
                     </button>
                 </div>
-            </form>
+                <input id="prodImage" type="text" oninput="previewProductImageUrl()" placeholder="أو الصق رابط صورة مباشر..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                <div id="prodImagePreviewBox" class="hidden w-full h-40 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center">
+                    <img id="prodImagePreview" src="" alt="معاينة" class="max-h-full max-w-full object-contain">
+                </div>
+            </div>
+
+            <button onclick="saveProduct()" class="w-full py-2.5 rounded-xl bg-[#0d90bc] hover:bg-[#0b799e] text-white text-sm font-black mt-2">
+                حفظ المنتج
+            </button>
         </div>
     </div>
 
-    <!-- Firebase & App Logic -->
+    <!-- مودال إدارة الأقسام -->
+    <div id="categoriesModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">إدارة الأقسام</h3>
+                <button onclick="closeModal('categoriesModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="flex gap-2">
+                <input id="newCategoryLabel" type="text" placeholder="اسم القسم الجديد..."
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <button onclick="addCategory()" class="px-4 py-2 rounded-xl bg-[#6ab42d] text-white text-xs font-black">إضافة</button>
+            </div>
+            <div id="categoriesManageList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- مودال الشعار وصورة الهيدر والواتساب -->
+    <div id="brandSettingsModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">الشعار وصورة الهيدر والواتساب</h3>
+                <button onclick="closeModal('brandSettingsModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">شعار الموقع</label>
+                <div class="flex items-center gap-2">
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#0d90bc] text-white text-xs font-extrabold">
+                        رفع شعار
+                        <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetLogo()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">استعادة الافتراضي</button>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">صورة خلفية الهيدر (البانر)</label>
+                <div class="flex items-center gap-2">
+                    <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-[#d10074] text-white text-xs font-extrabold">
+                        رفع صورة الهيدر
+                        <input type="file" accept="image/*" onchange="handleHeroBannerUpload(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetHeroBanner()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إزالة الصورة</button>
+                </div>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="block text-xs font-bold text-slate-700">رابط واتساب السلة</label>
+                <input id="whatsappLinkInput" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" dir="ltr">
+            </div>
+
+            <button onclick="saveBrandSettings()" class="w-full py-2.5 rounded-xl bg-[#0d90bc] text-white text-sm font-black">حفظ الإعدادات</button>
+        </div>
+    </div>
+
+    <!-- مودال التجار -->
+    <div id="dealersModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">إدارة حسابات التجار</h3>
+                <button onclick="closeModal('dealersModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+                <input id="dealerNameInput" type="text" placeholder="اسم التاجر" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="dealerCodeNewInput" type="text" placeholder="الكود" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                <input id="dealerDiscInput" type="number" placeholder="خصم %" min="0" max="90" class="px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+            </div>
+            <button onclick="addDealer()" class="w-full py-2 rounded-xl bg-[#6ab42d] text-white text-xs font-black">إضافة تاجر</button>
+            <div id="dealersList" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- مودال السلة -->
+    <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg p-5 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">سلة الطلبات</h3>
+                <button onclick="closeModal('cartModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="cartItems" class="flex-1 overflow-y-auto space-y-2.5"></div>
+            <div class="border-t pt-3 space-y-3">
+                <div class="flex items-center justify-between text-sm font-black">
+                    <span>الإجمالي:</span>
+                    <span id="cartTotal" class="text-[#0d90bc] text-base">0 ج.م</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="clearCart()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-black">تفريغ السلة</button>
+                    <button onclick="sendCartToWhatsApp()" class="py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white text-xs font-black flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-base"></i><span>إرسال عبر واتساب</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال حالة السحابة -->
+    <div id="cloudSettingsModal" class="hidden fixed inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-base text-slate-900">حالة الربط السحابي (Firebase)</h3>
+                <button onclick="closeModal('cloudSettingsModal')" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="cloudStatusText" class="text-xs font-bold text-[#0d90bc] bg-[#0d90bc]/10 border border-[#0d90bc]/20 rounded-xl p-3">
+                جاري الاتصال بقاعدة بيانات on-print-co...
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">
+                الموقع مربوط مباشرة بمشروع <strong>on-print-co</strong> على Firestore لمزامنة المنتجات والأقسام والشعار وصورة الهيدر ورابط الواتساب.
+            </p>
+            <button onclick="closeModal('cloudSettingsModal')" class="w-full py-2.5 rounded-xl bg-[#0d90bc] text-white text-sm font-black">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        const LOCAL_PRODUCTS_KEY = 'onprint_local_products_v1';
-        const LOCAL_DEALERS_KEY = 'onprint_local_dealers_v1';
-        const LOCAL_CLOUD_KEY = 'onprint_cloud_config_v1';
-        const LOCAL_APPID_KEY = 'onprint_cloud_appid_v1';
-
-        const DEFAULT_FIREBASE_CONFIG = {
+        const firebaseConfig = {
             apiKey: "AIzaSyDbCgRmeBNwbVMhJHLokU6mNZtkOJn3pmc",
             authDomain: "on-print-co.firebaseapp.com",
             projectId: "on-print-co",
@@ -442,844 +391,643 @@
             measurementId: "G-D5Q4KQE38B"
         };
 
-        let savedCloudConfig = null;
-        let savedAppId = null;
+        const APP_ID = "on-print-co";
+
         try {
-            savedAppId = localStorage.getItem(LOCAL_APPID_KEY);
-            const rawCfg = localStorage.getItem(LOCAL_CLOUD_KEY);
-            if (rawCfg) savedCloudConfig = JSON.parse(rawCfg);
-        } catch (_) {}
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
 
-        let appId = savedAppId || (typeof __app_id !== 'undefined' ? __app_id : 'onprint-catalog-app');
-        let firebaseConfig = savedCloudConfig || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG);
+            const productsCol = collection(db, "artifacts", APP_ID, "public", "data", "products");
+            onSnapshot(productsCol, (snapshot) => {
+                const list = [];
+                snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+                if (typeof window._syncProductsFromCloud === "function") window._syncProductsFromCloud(list);
+                const st = document.getElementById("cloudStatusText");
+                if (st) st.textContent = `متصل بالسحابة بنجاح (${list.length} منتج)`;
+            }, (err) => {
+                const st = document.getElementById("cloudStatusText");
+                if (st) st.textContent = "تعذر القراءة من Firestore (راجع قواعد الأمان)";
+                console.warn("Firestore products error:", err);
+            });
 
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isAdmin = false;
-        let activeDealer = null;
-        let adminPin = localStorage.getItem('onprint_admin_pin') || '1234';
-        let products = [];
-        let dealers = [];
-        let deleteTargetId = null;
-        let currentFormImage = '';
+            const settingsDoc = doc(db, "artifacts", APP_ID, "public", "data", "settings", "general");
+            onSnapshot(settingsDoc, (snap) => {
+                if (snap.exists() && typeof window._syncSettingsFromCloud === "function") {
+                    window._syncSettingsFromCloud(snap.data());
+                }
+            }, (err) => console.warn("Firestore settings error:", err));
 
-        const INITIAL_PRODUCTS = [
-            { code: "TMB-STN-01", name: "مج ستانلي بالبوكس الكرافت + حفر", unit: "للقطعة", price: "", image: "", notes: "تسعير حسب الحفر (اسم/لوجو)" },
-            { code: "TMB-STN-02", name: "مج ستانلي + ترمس صغير محفور", unit: "للقطعة", price: "", image: "", notes: "الصورة للعرض — السعر للقطعة الواحدة" },
-            { code: "TMB-STN-03", name: "مج ستانلي أسود H2.0 خام", unit: "للقطعة", price: "", image: "", notes: "سعر القطعة الخام قبل الحفر" },
-            { code: "BOX-WD-04", name: "بوكس هدايا خشبي (نوتة + قلم + ميدالية)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "يشمل الحفر على البوكس والقطع" },
-            { code: "BOX-BLK-05", name: "بوكس هدايا أسود (ترمس + قلم + نوتة)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "نفس الفئة بس ترمس بدل ميدالية" },
-            { code: "BOX-BLK-06", name: "بوكس هدايا أسود (نوتة + قلم + ميدالية) خام", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "بدون حفر (أو يضاف عليه حفر)" },
-            { code: "BOX-CRK-07", name: "بوكس هدايا خشب/فلين (ترمس + قلم + نوتة)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "خامة مختلفة عن الأسود المطفي" },
-            { code: "BOX-BLK-08", name: "بوكس هدايا أسود (نوتة + قلم + ميدالية فضي)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "فرق بسيط في الميدالية/التشطيب" },
-            { code: "THM-DIG-09", name: "ترمس حراري ديجيتال أسود (شاشة حرارة)", unit: "للقطعة", price: "", image: "", notes: "يفرق عن الترمس العادي" },
-            { code: "THM-BOX-10", name: "ترمس أسود + بوكس خشب طويل محفور", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "بوكس فردي لترمس واحد" },
-            { code: "PEN-MIX-11", name: "أقلام معدن/تاتش مطبوعة", unit: "للقطعة", price: "", image: "", notes: "الصورة للعرض — السعر للقطعة أو الكمية" },
-            { code: "BTL-SPT-12", name: "زجاجة/ترمس رياضي أسود مطفي بحفر اسم", unit: "للقطعة", price: "", image: "", notes: "يفرق عن الترمس الحراري بغطاء الشاشة" },
-            { code: "BOX-TCH-13", name: "بوكس هدايا أسود (نوتة + قلم + كابل شحن)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "فئة مميزة لوجود كابل الشحن" },
-            { code: "BTL-BLK-14", name: "زجاجة/ترمس أسود بحفر أسماء", unit: "للقطعة", price: "", image: "", notes: "الصورة للعرض — السعر للقطعة الواحدة" },
-            { code: "BOX-VIP-15", name: "بوكس هدايا خشبي فاخر (ترمس + قلم + كارد هولدر + ميدالية)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "أعلى فئة بوكس لوجود الكارد هولدر" },
-            { code: "SET-CRK-16", name: "نوتة فلين/خشب + قلم محفور (بدون بوكس)", unit: "طقم (بدون بوكس)", price: "", image: "", notes: "ثنائي خفيف مقارنة بالبوكس الكامل" },
-            { code: "BOX-DIG-17", name: "بوكس خشب كامل (ترمس ديجيتال + قلم + ميدالية أكريليك)", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "يجمع بين البوكس الخشبي والترمس الديجيتال" },
-            { code: "LMP-WD-18", name: "أباجورة خشب مفرغ (تصميم قلب/اسم)", unit: "للقطعة", price: "", image: "", notes: "إضاءة ليزر خشب + أكريليك" },
-            { code: "LMP-FLR-19", name: "أباجورة خشب مفرغ (تصميم فراشة وورد)", unit: "للقطعة", price: "", image: "", notes: "نفس خامة الإضاءة بتفريغ مختلف" },
-            { code: "SGN-DSK-20", name: "يافطة مكتب ذهبي/مرايا على قاعدة خشب + قلم", unit: "للقطعة", price: "", image: "", notes: "تسعير حسب المقاس والقاعدة" },
-            { code: "TMB-GRN-21", name: "مج حراري أخضر مطفي (COFFEE)", unit: "للقطعة", price: "", image: "", notes: "عرض فقط — للقطعة الواحدة" },
-            { code: "BTL-BLK-22", name: "ترمس/زجاجة سوداء مطفية سادة", unit: "للقطعة", price: "", image: "", notes: "خام قبل الحفر أو الطباعة" },
-            { code: "AWD-WD-23", name: "درع خشب + دهبي مفرغ (قاعدة إسلامية)", unit: "للقطعة", price: "", image: "", notes: "تسعير حسب المقاس والطباعة" },
-            { code: "AWD-ACR-24", name: "درع أكريليك/خشب بتصميم فرعوني ذهبي", unit: "للقطعة", price: "", image: "", notes: "درع فعاليات ومسابقات" },
-            { code: "AWD-STR-25", name: "درع خشب داكن + أطراف فاتحة ونجمة", unit: "للقطعة", price: "", image: "", notes: "حفر ليزر على الخشب" },
-            { code: "AWD-KID-26", name: "درع/ستاند تعليمي مفرغ (أطفال/مسابقات)", unit: "للقطعة", price: "", image: "", notes: "مناسب للمدارس والمراكز" },
-            { code: "AWD-GLD-27", name: "درع شكر وتقدير بلمعة ذهبية", unit: "للقطعة", price: "", image: "", notes: "تشطيب لامع/معدني" },
-            { code: "DSK-ORG-28", name: "منظم مكتب خشب + نتيجة سنوية", unit: "للقطعة", price: "", image: "", notes: "حفر لوجو شركات وبنوك" },
-            { code: "SGN-ARB-29", name: "يافطة مكتب أرابيسك خشب + دهبي", unit: "للقطعة", price: "", image: "", notes: "يافطة أطباء وإداريين" },
-            { code: "AWD-BOX-30", name: "درع داخل علبة هدايا سوداء بهلال ذهبي", unit: "آيتم واحد (بوكس)", price: "", image: "", notes: "درع بتغليف صندوق فاخر" }
+            window._saveProductToCloud = async (data) => {
+                try { await setDoc(doc(db, "artifacts", APP_ID, "public", "data", "products", data.id), data); }
+                catch (e) { console.warn("Save product cloud error:", e); }
+            };
+            window._deleteProductFromCloud = async (id) => {
+                try { await deleteDoc(doc(db, "artifacts", APP_ID, "public", "data", "products", id)); }
+                catch (e) { console.warn("Delete product cloud error:", e); }
+            };
+            window._saveSettingsToCloud = async (payload) => {
+                try { await setDoc(doc(db, "artifacts", APP_ID, "public", "data", "settings", "general"), payload, { merge: true }); }
+                catch (e) { console.warn("Save settings cloud error:", e); }
+            };
+        } catch (err) {
+            console.warn("Firebase init error:", err);
+        }
+    </script>
+
+    <!-- منطق التطبيق -->
+    <script>
+        const DEFAULT_WHATSAPP = "https://wa.me/message/PEO3AWJGADZTK1";
+        const ADMIN_PIN = "1234";
+
+        const CATEGORIES = [
+            { id: "signs", label: "لافتات اعلانيه", icon: "fa-sign-hanging" },
+            { id: "promo", label: "مطبوعات دعائية", icon: "fa-newspaper" },
+            { id: "papers", label: "ورقيات", icon: "fa-file-lines" },
+            { id: "fabrics", label: "طباعه اقمشه وستاير سبلميشن وdtf", icon: "fa-shirt" },
+            { id: "stamps", label: "اختام و اكلاشيهات", icon: "fa-stamp" },
+            { id: "trophies", label: "دروع واطقم مكتب", icon: "fa-trophy" },
+            { id: "gifts", label: "مجات وهدايا ودعاية سنويه", icon: "fa-mug-hot" },
+            { id: "canvas", label: "تابلوهات", icon: "fa-image" }
         ];
 
-        function saveLocalProducts() {
-            try { localStorage.setItem(LOCAL_PRODUCTS_KEY, JSON.stringify(products)); } catch (_) {}
+        let products = [];
+        let currentCategory = "all";
+        let role = "guest"; // guest | admin | dealer
+        let activeDealer = null;
+        let dealers = JSON.parse(localStorage.getItem("op_dealers") || '[{"name":"تاجر تجريبي","code":"DLR-101","discount":15}]');
+        let cart = JSON.parse(localStorage.getItem("op_cart") || "[]");
+        let whatsappLink = localStorage.getItem("op_wa") || DEFAULT_WHATSAPP;
+        let customLogo = localStorage.getItem("op_logo") || "";
+        let customHeroBanner = localStorage.getItem("op_banner") || "";
+        let authTab = "admin";
+
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
         }
 
-        function loadLocalProducts() {
-            try {
-                const raw = localStorage.getItem(LOCAL_PRODUCTS_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) return parsed;
-                }
-            } catch (_) {}
-            return INITIAL_PRODUCTS.map(p => ({ ...p, id: p.code }));
-        }
-
-        function saveLocalDealers() {
-            try { localStorage.setItem(LOCAL_DEALERS_KEY, JSON.stringify(dealers)); } catch (_) {}
-        }
-
-        function loadLocalDealers() {
-            try {
-                const raw = localStorage.getItem(LOCAL_DEALERS_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) return parsed;
-                }
-            } catch (_) {}
-            return [];
-        }
-
-        function setSyncStatus(text, colorClass) {
-            document.getElementById('syncStatus').textContent = text;
-            const dot = document.getElementById('syncDot');
-            dot.className = `w-2 h-2 rounded-full inline-block ${colorClass}`;
-        }
-
-        let toastTimer = null;
-        window.showToast = function(msg, isError = false) {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toastIcon');
-            document.getElementById('toastMsg').textContent = msg;
-            icon.className = isError ? 'fa-solid fa-triangle-exclamation text-rose-400' : 'fa-solid fa-check-circle text-emerald-400';
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
-        };
-
-        window.copyCode = function(code) {
-            const temp = document.createElement('textarea');
-            temp.value = code;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast(`تم نسخ الكود: ${code}`);
-            } catch (e) {
-                showToast('تعذر النسخ', true);
+        function openModal(id) {
+            if (id === "brandSettingsModal") {
+                document.getElementById("whatsappLinkInput").value = whatsappLink;
             }
-            document.body.removeChild(temp);
-        };
+            document.getElementById(id).classList.remove("hidden");
+        }
+        function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
-        window.clearSearch = function() {
-            document.getElementById('searchInput').value = '';
+        function openLightbox(src, title, code) {
+            if (!src) return;
+            document.getElementById("lightboxImg").src = src;
+            document.getElementById("lightboxTitle").textContent = title || "";
+            document.getElementById("lightboxCode").textContent = code ? `#${code}` : "";
+            openModal("lightboxModal");
+        }
+
+        // الدخول والأدوار
+        function handleAuthButton() {
+            if (role !== "guest") { logoutRole(); return; }
+            openModal("authModal");
+        }
+        function switchAuthTab(tab) {
+            authTab = tab;
+            document.getElementById("adminAuthBox").classList.toggle("hidden", tab !== "admin");
+            document.getElementById("dealerAuthBox").classList.toggle("hidden", tab !== "dealer");
+            document.getElementById("tabAdmin").className = tab === "admin" ? "py-2 rounded-lg text-xs font-black bg-white text-[#0d90bc] shadow-sm" : "py-2 rounded-lg text-xs font-black text-slate-600";
+            document.getElementById("tabDealer").className = tab === "dealer" ? "py-2 rounded-lg text-xs font-black bg-white text-[#6ab42d] shadow-sm" : "py-2 rounded-lg text-xs font-black text-slate-600";
+        }
+        function loginAdmin() {
+            const pin = document.getElementById("adminPinInput").value.trim();
+            if (pin !== ADMIN_PIN) { showToast("رمز التحكم غير صحيح"); return; }
+            role = "admin";
+            activeDealer = null;
+            document.getElementById("adminPinInput").value = "";
+            closeModal("authModal");
+            updateRoleUI();
             renderProducts();
-        };
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            showToast("تم الدخول كمتحكم رئيسي");
         }
-
-        window.renderProducts = function() {
-            const query = document.getElementById('searchInput').value.trim().toLowerCase();
-            document.getElementById('clearSearchBtn').classList.toggle('hidden', !query);
-
-            const filtered = products.filter(item =>
-                !query ||
-                (item.code && item.code.toLowerCase().includes(query)) ||
-                (item.name && item.name.toLowerCase().includes(query)) ||
-                (item.notes && item.notes.toLowerCase().includes(query))
-            );
-
-            filtered.sort((a, b) => (a.code || "").localeCompare(b.code || ""));
-
-            document.getElementById('countBadge').textContent = `${filtered.length} منتج`;
-            const grid = document.getElementById('productsGrid');
-            const emptyState = document.getElementById('emptyState');
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                return;
-            }
-            emptyState.classList.add('hidden');
-
-            grid.innerHTML = filtered.map(item => {
-                const hasPrice = item.price !== "" && item.price !== null && item.price !== undefined && Number(item.price) >= 0 && String(item.price).trim() !== "";
-                let priceDisplay = `<span class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">لم يُحدد السعر بعد</span>`;
-                if (hasPrice) {
-                    const basePrice = Number(item.price);
-                    if (activeDealer && activeDealer.discountPercent > 0) {
-                        const discounted = Math.round(basePrice * (1 - activeDealer.discountPercent / 100));
-                        const saved = Math.max(0, basePrice - discounted);
-                        priceDisplay = `
-                            <div class="flex flex-col gap-0.5">
-                                <div class="flex items-center gap-1.5 flex-wrap">
-                                    <span class="text-[11px] text-slate-400 line-through code-font font-semibold">${basePrice.toLocaleString('en-US')} ج.م</span>
-                                    <span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                        خصم ${activeDealer.discountPercent}%
-                                    </span>
-                                </div>
-                                <div class="flex items-baseline gap-1.5">
-                                    <span class="code-font text-xl font-extrabold text-emerald-700">${discounted.toLocaleString('en-US')}</span>
-                                    <span class="text-xs font-bold text-emerald-600">ج.م</span>
-                                    ${saved > 0 ? `<span class="text-[10px] font-bold text-emerald-700/80">(وفرت ${saved.toLocaleString('en-US')} ج.م)</span>` : ''}
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        priceDisplay = `<span class="code-font text-xl font-extrabold text-slate-900">${basePrice.toLocaleString('en-US')}</span> <span class="text-xs font-bold text-slate-500">ج.م</span>`;
-                    }
-                }
-
-                const unitBadgeClass = (item.unit && item.unit.includes('بوكس'))
-                    ? 'bg-purple-50 text-purple-700 border-purple-200'
-                    : (item.unit && item.unit.includes('طقم') ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200');
-
-                const imgHtml = item.image
-                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-56 object-contain p-2 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                       <div class="hidden w-full h-56 flex flex-col items-center justify-center text-slate-400">
-                           <i class="fa-regular fa-image text-3xl mb-1.5"></i>
-                           <span class="text-[11px] font-bold">لا توجد صورة</span>
-                       </div>`
-                    : `<div class="w-full h-56 flex flex-col items-center justify-center text-slate-400">
-                           <i class="fa-regular fa-image text-3xl mb-1.5"></i>
-                           <span class="text-[11px] font-bold">لا توجد صورة</span>
-                       </div>`;
-
-                const quickUploadHtml = isAdmin
-                    ? `<label class="cursor-pointer absolute bottom-2 left-2 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-600/95 hover:bg-sky-700 text-white text-[11px] font-bold shadow-md transition">
-                           <i class="fa-solid fa-camera"></i>
-                           <span>${item.image ? 'تغيير الصورة' : 'رفع صورة'}</span>
-                           <input type="file" accept="image/*" class="hidden" onchange="quickUploadImage(event, '${item.id}')">
-                       </label>`
-                    : '';
-
-                const adminActionsHtml = isAdmin
-                    ? `<div class="flex items-center gap-1.5 pt-2.5 mt-2.5 border-t border-slate-100">
-                           <button onclick="openProductModal('${item.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                               <i class="fa-solid fa-pen-to-square"></i> تعديل / صورة
-                           </button>
-                           <button onclick="openDeleteModal('${item.id}', '${escapeHtml(item.code)}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="حذف">
-                               <i class="fa-solid fa-trash-can"></i>
-                           </button>
-                       </div>`
-                    : '';
-
-                return `
-                    <article class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md flex flex-col">
-                        <div class="product-img-wrap relative overflow-hidden border-b border-slate-100 flex items-center justify-center">
-                            ${imgHtml}
-                            <button onclick="copyCode('${escapeHtml(item.code)}')" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-900 text-white code-font text-xs font-bold shadow flex items-center gap-1.5 transition" title="اضغط لنسخ الكود">
-                                <span>${escapeHtml(item.code)}</span>
-                                <i class="fa-regular fa-copy text-[10px] opacity-75"></i>
-                            </button>
-                            ${quickUploadHtml}
-                        </div>
-                        <div class="p-3.5 flex flex-col flex-1 justify-between">
-                            <div>
-                                <div class="flex items-start justify-between gap-2 mb-1.5">
-                                    <h3 class="font-bold text-slate-800 text-sm leading-snug">${escapeHtml(item.name)}</h3>
-                                </div>
-                                ${item.notes ? `<p class="text-[11px] text-slate-500 mb-2.5 leading-relaxed">${escapeHtml(item.notes)}</p>` : ''}
-                            </div>
-                            <div>
-                                <div class="flex items-end justify-between gap-2 pt-2 border-t border-slate-100">
-                                    <div>${priceDisplay}</div>
-                                    <span class="shrink-0 px-2 py-0.5 rounded-md border text-[10px] font-bold ${unitBadgeClass}">${escapeHtml(item.unit || 'للقطعة')}</span>
-                                </div>
-                                ${adminActionsHtml}
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        };
+        function loginDealer() {
+            const code = document.getElementById("dealerCodeInput").value.trim().toUpperCase();
+            const found = dealers.find(d => d.code.toUpperCase() === code);
+            if (!found) { showToast("كود التاجر غير موجود"); return; }
+            role = "dealer";
+            activeDealer = found;
+            document.getElementById("dealerCodeInput").value = "";
+            closeModal("authModal");
+            updateRoleUI();
+            renderProducts();
+            showToast(`مرحباً ${found.name}`);
+        }
+        function logoutRole() {
+            role = "guest";
+            activeDealer = null;
+            updateRoleUI();
+            renderProducts();
+            showToast("تم تسجيل الخروج");
+        }
 
         function updateRoleUI() {
-            const badge = document.getElementById('roleBadge');
-            const btn = document.getElementById('roleToggleBtn');
-            const btnIcon = document.getElementById('roleBtnIcon');
-            const btnText = document.getElementById('roleBtnText');
-            const fab = document.getElementById('fabAddBtn');
-            const pinSettings = document.getElementById('pinSettingsBtn');
-            const cloudBtn = document.getElementById('cloudSettingsBtn');
-            const dealersBtn = document.getElementById('dealersBtn');
+            const isAdmin = role === "admin";
+            ["addProductBtn", "manageCatsBtn", "brandSettingsBtn", "dealersBtn", "quickLogoBtn", "heroBannerUploadBtn"].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.toggle("hidden", !isAdmin);
+                if (isAdmin && (id === "addProductBtn" || id === "manageCatsBtn" || id === "brandSettingsBtn" || id === "dealersBtn" || id === "heroBannerUploadBtn")) {
+                    el.classList.add("flex");
+                }
+            });
+
+            const badge = document.getElementById("roleBadge");
+            const authBtn = document.getElementById("authBtn");
+            const dealerBanner = document.getElementById("dealerBanner");
 
             if (isAdmin) {
-                badge.innerHTML = '<i class="fa-solid fa-user-shield text-emerald-600"></i> متحكم';
-                badge.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-                btn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95";
-                btnIcon.className = "fa-solid fa-right-from-bracket";
-                btnText.textContent = "خروج";
-                fab.classList.remove('hidden');
-                pinSettings.classList.remove('hidden');
-                cloudBtn.classList.remove('hidden');
-                dealersBtn.classList.remove('hidden');
-            } else if (activeDealer) {
-                badge.innerHTML = `<i class="fa-solid fa-store text-emerald-600"></i> ${escapeHtml(activeDealer.name)} (-${activeDealer.discountPercent}%)`;
-                badge.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200";
-                btn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition active:scale-95";
-                btnIcon.className = "fa-solid fa-right-from-bracket";
-                btnText.textContent = "خروج";
-                fab.classList.add('hidden');
-                pinSettings.classList.add('hidden');
-                cloudBtn.classList.add('hidden');
-                dealersBtn.classList.add('hidden');
+                badge.textContent = "متحكم رئيسي";
+                authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i><span>خروج</span>';
+                dealerBanner.classList.add("hidden");
+            } else if (role === "dealer" && activeDealer) {
+                badge.textContent = `تاجر (${activeDealer.discount}%-)`;
+                authBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i><span>خروج</span>';
+                dealerBanner.classList.remove("hidden");
+                document.getElementById("dealerBannerText").textContent = `مرحباً ${activeDealer.name} — خصم التجار الخاص بك ${activeDealer.discount}%`;
             } else {
-                badge.innerHTML = '<i class="fa-solid fa-eye"></i> مشاهد';
-                badge.className = "hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200";
-                btn.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition active:scale-95";
-                btnIcon.className = "fa-solid fa-right-to-bracket";
-                btnText.textContent = "دخول";
-                fab.classList.add('hidden');
-                pinSettings.classList.add('hidden');
-                cloudBtn.classList.add('hidden');
-                dealersBtn.classList.add('hidden');
-            }
-            renderProducts();
-        }
-
-        window.switchLoginTab = function(tab) {
-            const isDealerTab = tab === 'dealer';
-            document.getElementById('dealerLoginForm').classList.toggle('hidden', !isDealerTab);
-            document.getElementById('adminLoginForm').classList.toggle('hidden', isDealerTab);
-            document.getElementById('tabDealer').className = isDealerTab
-                ? "py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition"
-                : "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition";
-            document.getElementById('tabAdmin').className = !isDealerTab
-                ? "py-2 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition"
-                : "py-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-700 transition";
-        };
-
-        window.handleRoleToggle = function() {
-            if (isAdmin || activeDealer) {
-                isAdmin = false;
-                activeDealer = null;
-                updateRoleUI();
-                showToast('تم الخروج إلى وضع المشاهد');
-            } else {
-                document.getElementById('pinInput').value = '';
-                document.getElementById('pinError').classList.add('hidden');
-                document.getElementById('dealerUserInput').value = '';
-                document.getElementById('dealerPassInput').value = '';
-                document.getElementById('dealerError').classList.add('hidden');
-                switchLoginTab('dealer');
-                document.getElementById('pinModal').classList.remove('hidden');
-                setTimeout(() => document.getElementById('dealerUserInput').focus(), 100);
-            }
-        };
-
-        window.closePinModal = () => document.getElementById('pinModal').classList.add('hidden');
-
-        window.submitDealerLogin = function(e) {
-            e.preventDefault();
-            const u = document.getElementById('dealerUserInput').value.trim().toLowerCase();
-            const p = document.getElementById('dealerPassInput').value.trim();
-            const match = dealers.find(d => d.active !== false && String(d.username).toLowerCase() === u && String(d.password) === p);
-            if (match) {
-                activeDealer = match;
-                isAdmin = false;
-                closePinModal();
-                updateRoleUI();
-                showToast(`مرحباً ${match.name} — تم تفعيل خصم ${match.discountPercent}%`);
-            } else {
-                document.getElementById('dealerError').classList.remove('hidden');
-            }
-        };
-
-        window.submitPinLogin = function(e) {
-            e.preventDefault();
-            const entered = document.getElementById('pinInput').value.trim();
-            if (entered === adminPin) {
-                isAdmin = true;
-                activeDealer = null;
-                closePinModal();
-                updateRoleUI();
-                showToast('تم الدخول إلى وضع المتحكم');
-            } else {
-                document.getElementById('pinError').classList.remove('hidden');
-            }
-        };
-
-        window.openPinSettingsModal = function() {
-            if (!isAdmin) return;
-            document.getElementById('newPinInput').value = '';
-            document.getElementById('confirmPinInput').value = '';
-            document.getElementById('pinSettingsError').classList.add('hidden');
-            document.getElementById('pinSettingsModal').classList.remove('hidden');
-            setTimeout(() => document.getElementById('newPinInput').focus(), 100);
-        };
-        window.closePinSettingsModal = () => document.getElementById('pinSettingsModal').classList.add('hidden');
-
-        window.submitPinSettings = async function(e) {
-            e.preventDefault();
-            if (!isAdmin) return;
-            const newPin = document.getElementById('newPinInput').value.trim();
-            const confirmPin = document.getElementById('confirmPinInput').value.trim();
-            const errEl = document.getElementById('pinSettingsError');
-
-            if (!/^\d{4,8}$/.test(newPin) || newPin !== confirmPin) {
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            errEl.classList.add('hidden');
-            adminPin = newPin;
-            try { localStorage.setItem('onprint_admin_pin', newPin); } catch (_) {}
-
-            try {
-                if (db && currentUser) {
-                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-                    await setDoc(settingsRef, { adminPin: newPin, updatedAt: Date.now() }, { merge: true });
-                }
-                closePinSettingsModal();
-                showToast('تم تحديث رمز التحكم بنجاح');
-            } catch (err) {
-                console.error(err);
-                closePinSettingsModal();
-                showToast('تم الحفظ محلياً وتعذر المزامنة مع السحابة', true);
-            }
-        };
-
-        window.openDealersModal = function() {
-            if (!isAdmin) return;
-            renderDealersList();
-            document.getElementById('dealersModal').classList.remove('hidden');
-        };
-        window.closeDealersModal = () => document.getElementById('dealersModal').classList.add('hidden');
-
-        function renderDealersList() {
-            const container = document.getElementById('dealersListContainer');
-            if (!dealers.length) {
-                container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 font-bold">لا يوجد تجار مضافون بعد</div>`;
-                return;
-            }
-            container.innerHTML = dealers.map(d => `
-                <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-slate-800 text-xs truncate">${escapeHtml(d.name)}</span>
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold code-font">-${d.discountPercent}%</span>
-                            ${d.active === false ? '<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 text-[10px] font-bold">موقوف</span>' : ''}
-                        </div>
-                        <p class="text-[11px] text-slate-500 code-font mt-0.5">User: <strong>${escapeHtml(d.username)}</strong> | Pass: <strong>${escapeHtml(d.password)}</strong></p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="toggleDealerStatus('${d.id}', ${d.active !== false})" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold border transition ${d.active !== false ? 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
-                            ${d.active !== false ? 'إيقاف' : 'تفعيل'}
-                        </button>
-                        <button onclick="deleteDealer('${d.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition" title="حذف التاجر">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        window.submitAddDealer = async function(e) {
-            e.preventDefault();
-            if (!isAdmin) return;
-            const payload = {
-                name: document.getElementById('newDealerName').value.trim(),
-                discountPercent: Number(document.getElementById('newDealerDiscount').value),
-                username: document.getElementById('newDealerUser').value.trim().toLowerCase(),
-                password: document.getElementById('newDealerPass').value.trim(),
-                active: true,
-                createdAt: Date.now()
-            };
-            try {
-                if (db && currentUser) {
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'dealers');
-                    await addDoc(colRef, payload);
-                } else {
-                    dealers.push({ id: 'd-' + Date.now(), ...payload });
-                    saveLocalDealers();
-                    renderDealersList();
-                }
-                document.getElementById('newDealerName').value = '';
-                document.getElementById('newDealerDiscount').value = '';
-                document.getElementById('newDealerUser').value = '';
-                document.getElementById('newDealerPass').value = '';
-                showToast('تم إضافة حساب التاجر بنجاح');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر إضافة التاجر', true);
-            }
-        };
-
-        window.toggleDealerStatus = async function(id, currentlyActive) {
-            if (!isAdmin) return;
-            try {
-                if (db && currentUser) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'dealers', id);
-                    await updateDoc(ref, { active: !currentlyActive });
-                } else {
-                    const d = dealers.find(x => x.id === id);
-                    if (d) d.active = !currentlyActive;
-                    saveLocalDealers();
-                    renderDealersList();
-                }
-                showToast(currentlyActive ? 'تم إيقاف حساب التاجر' : 'تم تفعيل حساب التاجر');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر تحديث حالة الحساب', true);
-            }
-        };
-
-        window.deleteDealer = async function(id) {
-            if (!isAdmin) return;
-            try {
-                if (db && currentUser) {
-                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'dealers', id);
-                    await deleteDoc(ref);
-                } else {
-                    dealers = dealers.filter(x => x.id !== id);
-                    saveLocalDealers();
-                    renderDealersList();
-                }
-                showToast('تم حذف حساب التاجر');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر حذف التاجر', true);
-            }
-        };
-
-        window.openCloudSettingsModal = function() {
-            if (!isAdmin) return;
-            document.getElementById('cloudAppIdInput').value = savedAppId || appId || 'onprint-catalog-app';
-            document.getElementById('cloudConfigInput').value = savedCloudConfig ? JSON.stringify(savedCloudConfig, null, 2) : (firebaseConfig ? JSON.stringify(firebaseConfig, null, 2) : '');
-            document.getElementById('cloudConfigError').classList.add('hidden');
-            document.getElementById('cloudModal').classList.remove('hidden');
-        };
-        window.closeCloudSettingsModal = () => document.getElementById('cloudModal').classList.add('hidden');
-
-        window.submitCloudSettings = async function(e) {
-            e.preventDefault();
-            if (!isAdmin) return;
-            const newAppId = document.getElementById('cloudAppIdInput').value.trim();
-            const rawConfig = document.getElementById('cloudConfigInput').value.trim();
-            const errEl = document.getElementById('cloudConfigError');
-
-            if (!rawConfig) {
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            try {
-                const parsed = JSON.parse(rawConfig);
-                errEl.classList.add('hidden');
-                savedAppId = newAppId || 'onprint-catalog-app';
-                savedCloudConfig = parsed;
-                appId = savedAppId;
-                firebaseConfig = savedCloudConfig;
-                try {
-                    localStorage.setItem(LOCAL_APPID_KEY, savedAppId);
-                    localStorage.setItem(LOCAL_CLOUD_KEY, JSON.stringify(savedCloudConfig));
-                } catch (_) {}
-                closeCloudSettingsModal();
-                setSyncStatus('جاري الربط بالسحابة الجديدة...', 'bg-sky-500');
-                await initApp();
-                showToast('تم تطبيق إعدادات الربط وجاري الاتصال');
-            } catch (err) {
-                errEl.classList.remove('hidden');
-            }
-        };
-
-        window.clearCloudSettings = function() {
-            savedCloudConfig = null;
-            savedAppId = null;
-            try {
-                localStorage.removeItem(LOCAL_CLOUD_KEY);
-                localStorage.removeItem(LOCAL_APPID_KEY);
-            } catch (_) {}
-            appId = typeof __app_id !== 'undefined' ? __app_id : 'onprint-catalog-app';
-            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
-            db = null;
-            currentUser = null;
-            closeCloudSettingsModal();
-            products = loadLocalProducts();
-            dealers = loadLocalDealers();
-            setSyncStatus('وضع محلي محفوظ', 'bg-amber-500');
-            renderProducts();
-            showToast('تم إلغاء الربط اليدوي');
-        };
-
-        function updateFormImagePreview(src) {
-            const box = document.getElementById('formImagePreview');
-            if (src) {
-                box.innerHTML = `<img src="${src}" alt="معاينة" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<i class=\\'fa-regular fa-image text-xl\\'></i>';">`;
-            } else {
-                box.innerHTML = `<i class="fa-regular fa-image text-xl"></i>`;
+                badge.textContent = "وضع الزائر";
+                authBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>دخول</span>';
+                dealerBanner.classList.add("hidden");
             }
         }
 
-        window.handleImageUrlInput = function() {
-            const url = document.getElementById('formImageUrl').value.trim();
-            currentFormImage = url;
-            updateFormImagePreview(url);
-        };
-
-        window.clearFormImage = function() {
-            currentFormImage = '';
-            document.getElementById('formImageFile').value = '';
-            document.getElementById('formImageUrl').value = '';
-            updateFormImagePreview('');
-        };
-
-        function compressImageFile(file, callback) {
+        // الشعار والهيدر
+        function compressImage(file, maxW, quality, cb) {
             const reader = new FileReader();
-            reader.onload = function(ev) {
+            reader.onload = () => {
                 const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxDim = 800;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-                        else { w = Math.round(w * maxDim / h); h = maxDim; }
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    callback(canvas.toDataURL('image/jpeg', 0.72));
+                img.onload = () => {
+                    const scale = Math.min(1, maxW / img.width);
+                    const canvas = document.createElement("canvas");
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                    cb(canvas.toDataURL("image/jpeg", quality));
                 };
-                img.src = ev.target.result;
+                img.src = reader.result;
             };
             reader.readAsDataURL(file);
         }
 
-        window.handleFormImageFile = function(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            compressImageFile(file, (compressed) => {
-                currentFormImage = compressed;
-                document.getElementById('formImageUrl').value = '';
-                updateFormImagePreview(compressed);
-            });
-        };
-
-        window.quickUploadImage = function(e, id) {
-            if (!isAdmin) return;
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-
-            compressImageFile(file, async (compressed) => {
-                try {
-                    if (db && currentUser) {
-                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', id);
-                        await updateDoc(docRef, { image: compressed, updatedAt: Date.now() });
-                    } else {
-                        const idx = products.findIndex(p => p.id === id);
-                        if (idx > -1) products[idx].image = compressed;
-                        saveLocalProducts();
-                        renderProducts();
-                    }
-                    showToast('تم رفع وحفظ الصورة بنجاح');
-                } catch (err) {
-                    console.error(err);
-                    showToast('تعذر حفظ الصورة', true);
-                }
-            });
-        };
-
-        window.openProductModal = function(id = null) {
-            if (!isAdmin) return;
-            const titleEl = document.getElementById('productModalTitle');
-            document.getElementById('editProductId').value = id || '';
-            document.getElementById('formImageFile').value = '';
-
-            if (id) {
-                const item = products.find(p => p.id === id);
-                if (!item) return;
-                titleEl.textContent = "تعديل المنتج";
-                document.getElementById('formCode').value = item.code || '';
-                document.getElementById('formName').value = item.name || '';
-                document.getElementById('formPrice').value = item.price !== undefined && item.price !== null ? item.price : '';
-                document.getElementById('formUnit').value = item.unit || 'للقطعة';
-                document.getElementById('formNotes').value = item.notes || '';
-                currentFormImage = item.image || '';
-                document.getElementById('formImageUrl').value = (currentFormImage && !currentFormImage.startsWith('data:')) ? currentFormImage : '';
-                updateFormImagePreview(currentFormImage);
+        function applyLogoUI() {
+            const box = document.getElementById("brandLogoBox");
+            if (customLogo) {
+                box.innerHTML = `<img src="${customLogo}" alt="شعار أون برنت" class="w-full h-full object-contain">`;
             } else {
-                titleEl.textContent = "إضافة منتج جديد";
-                document.getElementById('formCode').value = '';
-                document.getElementById('formName').value = '';
-                document.getElementById('formPrice').value = '';
-                document.getElementById('formUnit').value = 'للقطعة';
-                document.getElementById('formNotes').value = '';
-                currentFormImage = '';
-                document.getElementById('formImageUrl').value = '';
-                updateFormImagePreview('');
-            }
-            document.getElementById('productModal').classList.remove('hidden');
-        };
-
-        window.closeProductModal = () => document.getElementById('productModal').classList.add('hidden');
-
-        window.submitProductForm = async function(e) {
-            e.preventDefault();
-            if (!isAdmin) return;
-
-            const id = document.getElementById('editProductId').value;
-            const payload = {
-                code: document.getElementById('formCode').value.trim().toUpperCase(),
-                name: document.getElementById('formName').value.trim(),
-                price: document.getElementById('formPrice').value.trim(),
-                unit: document.getElementById('formUnit').value,
-                notes: document.getElementById('formNotes').value.trim(),
-                image: currentFormImage || '',
-                updatedAt: Date.now()
-            };
-
-            const btn = document.getElementById('saveProductBtn');
-            btn.disabled = true;
-            btn.textContent = 'جاري الحفظ...';
-
-            try {
-                if (db && currentUser) {
-                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-                    if (id) {
-                        await updateDoc(doc(colRef, id), payload);
-                        showToast('تم تحديث المنتج بنجاح');
-                    } else {
-                        await addDoc(colRef, payload);
-                        showToast('تم إضافة المنتج بنجاح');
-                    }
-                } else {
-                    if (id) {
-                        const idx = products.findIndex(p => p.id === id);
-                        if (idx > -1) products[idx] = { ...products[idx], ...payload };
-                        showToast('تم تحديث المنتج (محلي)');
-                    } else {
-                        products.push({ id: 'local-' + Date.now(), ...payload });
-                        showToast('تم إضافة المنتج (محلي)');
-                    }
-                    saveLocalProducts();
-                    renderProducts();
-                }
-                closeProductModal();
-            } catch (err) {
-                console.error(err);
-                showToast('حدث خطأ أثناء الحفظ — تحقق من صلاحيات السحابة', true);
-            } finally {
-                btn.disabled = false;
-                btn.textContent = 'حفظ المنتج';
-            }
-        };
-
-        window.openDeleteModal = function(id, code) {
-            if (!isAdmin) return;
-            deleteTargetId = id;
-            document.getElementById('deleteTargetName').textContent = code;
-            document.getElementById('deleteModal').classList.remove('hidden');
-        };
-        window.closeDeleteModal = () => {
-            deleteTargetId = null;
-            document.getElementById('deleteModal').classList.add('hidden');
-        };
-
-        window.confirmDeleteProduct = async function() {
-            if (!isAdmin || !deleteTargetId) return;
-            try {
-                if (db && currentUser) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'products', deleteTargetId);
-                    await deleteDoc(docRef);
-                } else {
-                    products = products.filter(p => p.id !== deleteTargetId);
-                    saveLocalProducts();
-                    renderProducts();
-                }
-                showToast('تم حذف المنتج');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر حذف المنتج', true);
-            } finally {
-                closeDeleteModal();
-            }
-        };
-
-        async function seedIfEmpty(colRef) {
-            for (const item of INITIAL_PRODUCTS) {
-                const docRef = doc(colRef, item.code);
-                await setDoc(docRef, { ...item, updatedAt: Date.now() });
+                box.innerHTML = `<span class="font-black text-[#0d90bc] text-lg">OP</span>`;
             }
         }
 
-        async function initApp() {
-            // عرض المنتجات فوراً حتى قبل اكتمال الاتصال بالسحابة
-            products = loadLocalProducts();
-            dealers = loadLocalDealers();
-            renderProducts();
+        function handleLogoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file, 360, 0.85, (dataUrl) => {
+                customLogo = dataUrl;
+                localStorage.setItem("op_logo", customLogo);
+                applyLogoUI();
+                if (window._saveSettingsToCloud) window._saveSettingsToCloud({ customLogo });
+                showToast("تم تحديث الشعار");
+            });
+        }
+        function resetLogo() {
+            customLogo = "";
+            localStorage.removeItem("op_logo");
+            applyLogoUI();
+            if (window._saveSettingsToCloud) window._saveSettingsToCloud({ customLogo: "" });
+        }
 
-            if (!firebaseConfig) {
-                setSyncStatus('وضع محلي محفوظ', 'bg-amber-500');
+        function applyHeroBannerUI() {
+            const img = document.getElementById("heroBannerImg");
+            const overlay = document.getElementById("heroBannerOverlay");
+            if (customHeroBanner) {
+                img.src = customHeroBanner;
+                img.classList.remove("hidden");
+                overlay.classList.remove("hidden");
+            } else {
+                img.classList.add("hidden");
+                overlay.classList.add("hidden");
+            }
+        }
+
+        function handleHeroBannerUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file, 1400, 0.8, (dataUrl) => {
+                customHeroBanner = dataUrl;
+                localStorage.setItem("op_banner", customHeroBanner);
+                applyHeroBannerUI();
+                if (window._saveSettingsToCloud) window._saveSettingsToCloud({ customHeroBanner });
+                showToast("تم تحديث صورة الهيدر");
+            });
+        }
+        function resetHeroBanner() {
+            customHeroBanner = "";
+            localStorage.removeItem("op_banner");
+            applyHeroBannerUI();
+            if (window._saveSettingsToCloud) window._saveSettingsToCloud({ customHeroBanner: "" });
+        }
+
+        function saveBrandSettings() {
+            const val = document.getElementById("whatsappLinkInput").value.trim();
+            whatsappLink = val || DEFAULT_WHATSAPP;
+            localStorage.setItem("op_wa", whatsappLink);
+            if (window._saveSettingsToCloud) window._saveSettingsToCloud({ whatsappLink, customLogo, customHeroBanner });
+            closeModal("brandSettingsModal");
+            showToast("تم حفظ الإعدادات");
+        }
+
+        // الأقسام
+        function renderCategories() {
+            const tabs = document.getElementById("categoryTabs");
+            const allBtn = `<button onclick="selectCategory('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${currentCategory === 'all' ? 'bg-[#0d90bc] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                <i class="fa-solid fa-house"></i><span>الرئيسية</span>
+                <span class="opacity-80">(${products.length})</span>
+            </button>`;
+
+            const catBtns = CATEGORIES.map(c => {
+                const count = products.filter(p => p.category === c.id).length;
+                const active = currentCategory === c.id;
+                return `<button onclick="selectCategory('${c.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${active ? 'bg-[#d10074] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
+                    <i class="fa-solid ${c.icon}"></i><span>${c.label}</span>
+                    <span class="opacity-80">(${count})</span>
+                </button>`;
+            }).join("");
+
+            tabs.innerHTML = allBtn + catBtns;
+        }
+
+        function selectCategory(id) {
+            currentCategory = id;
+            document.getElementById("homeHeroSection").classList.toggle("hidden", id !== "all");
+            const cat = CATEGORIES.find(c => c.id === id);
+            document.getElementById("sectionTitle").textContent = id === "all" ? "جميع المنتجات" : (cat ? cat.label : "منتجات");
+            renderCategories();
+            renderProducts();
+        }
+
+        function openCategoriesModal() {
+            renderCategoriesManageList();
+            openModal("categoriesModal");
+        }
+        function renderCategoriesManageList() {
+            const box = document.getElementById("categoriesManageList");
+            box.innerHTML = CATEGORIES.map(c => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                    <span>${c.label}</span>
+                    <button onclick="deleteCategory('${c.id}')" class="text-rose-600 hover:underline">حذف</button>
+                </div>
+            `).join("");
+        }
+        function addCategory() {
+            const input = document.getElementById("newCategoryLabel");
+            const label = input.value.trim();
+            if (!label) { showToast("اكتب اسم القسم أولاً"); return; }
+            CATEGORIES.push({ id: "cat_" + Date.now(), label, icon: "fa-tag" });
+            input.value = "";
+            if (window._saveSettingsToCloud) window._saveSettingsToCloud({ categories: CATEGORIES });
+            renderCategories();
+            renderCategoriesManageList();
+            showToast("تمت إضافة القسم");
+        }
+        function deleteCategory(id) {
+            const idx = CATEGORIES.findIndex(c => c.id === id);
+            if (idx < 0) return;
+            CATEGORIES.splice(idx, 1);
+            if (currentCategory === id) selectCategory("all");
+            if (window._saveSettingsToCloud) window._saveSettingsToCloud({ categories: CATEGORIES });
+            renderCategories();
+            renderCategoriesManageList();
+        }
+
+        // المنتجات
+        function getEffectivePrice(price) {
+            const base = Number(price) || 0;
+            if (role === "dealer" && activeDealer) {
+                return Math.max(0, base * (1 - (Number(activeDealer.discount) || 0) / 100));
+            }
+            return base;
+        }
+
+        function renderHeroShowcase() {
+            const box = document.getElementById("heroShowcaseCards");
+            const sample = products.slice(0, 3);
+            if (!sample.length) {
+                box.innerHTML = "";
+                return;
+            }
+            box.innerHTML = sample.map(p => `
+                <div onclick="openLightbox('${p.image || ''}', '${p.name.replace(/'/g, '')}', '${p.code || ''}')"
+                    class="cursor-pointer w-full sm:w-36 rounded-2xl bg-white/15 backdrop-blur border border-white/25 p-2.5 text-right hover:bg-white/25 transition">
+                    <div class="h-20 rounded-xl bg-white/10 overflow-hidden mb-2 flex items-center justify-center">
+                        ${p.image ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-print text-2xl text-white/70"></i>`}
+                    </div>
+                    <p class="text-xs font-extrabold truncate">${p.name}</p>
+                    <p class="text-[11px] text-white/80 font-bold">${getEffectivePrice(p.price).toFixed(0)} ج.م</p>
+                </div>
+            `).join("");
+        }
+
+        function renderProducts() {
+            const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === "all" || p.category === currentCategory;
+                const matchQ = !q || (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            document.getElementById("productsCount").textContent = `${filtered.length} منتج`;
+            const grid = document.getElementById("productsGrid");
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl bg-white border border-slate-200 p-10 text-center text-slate-500 text-sm font-bold">
+                    لا توجد منتجات معروضة حالياً.
+                </div>`;
                 return;
             }
 
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+            grid.innerHTML = filtered.map(p => {
+                const finalPrice = getEffectivePrice(p.price);
+                const catLabel = (CATEGORIES.find(c => c.id === p.category) || {}).label || "";
+                return `
+                    <article class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
+                        <div onclick="openLightbox('${p.image || ''}', '${p.name.replace(/'/g, '')}', '${p.code || ''}')"
+                            class="cursor-pointer h-44 bg-slate-100 relative flex items-center justify-center overflow-hidden">
+                            ${p.image
+                                ? `<img src="${p.image}" alt="${p.name}" class="w-full h-full object-cover">`
+                                : `<i class="fa-solid fa-image text-3xl text-slate-300"></i>`}
+                            ${p.code ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[10px] font-bold">${p.code}</span>` : ""}
+                        </div>
+                        <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <p class="text-[11px] font-bold text-[#0d90bc] mb-0.5">${catLabel}</p>
+                                <h4 class="font-extrabold text-sm text-slate-900 leading-snug">${p.name}</h4>
+                            </div>
+                            <div class="flex items-end justify-between gap-2">
+                                <div>
+                                    <span class="text-base font-black text-slate-900">${finalPrice.toFixed(0)} ج.م</span>
+                                    <span class="block text-[11px] text-slate-500 font-bold">${p.unit || "للقطعة"}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    ${role === "admin" ? `
+                                        <button onclick="openEditProductModal('${p.id}')" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center" title="تعديل">
+                                            <i class="fa-solid fa-pen text-xs"></i>
+                                        </button>
+                                        <button onclick="deleteProduct('${p.id}')" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="حذف">
+                                            <i class="fa-solid fa-trash text-xs"></i>
+                                        </button>
+                                    ` : ""}
+                                    <button onclick="addToCart('${p.id}')" class="px-3 py-2 rounded-xl bg-[#0d90bc] hover:bg-[#0b799e] text-white text-xs font-extrabold flex items-center gap-1">
+                                        <i class="fa-solid fa-cart-plus"></i><span>أضف</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
-                } else {
-                    const cred = await signInAnonymously(auth);
-                    currentUser = cred.user;
-                }
+        function fillProductCategorySelect(selectedId) {
+            const sel = document.getElementById("prodCategory");
+            sel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}" ${c.id === selectedId ? "selected" : ""}>${c.label}</option>`).join("");
+        }
 
-                if (!currentUser) return;
+        function openAddProductModal() {
+            document.getElementById("productModalTitle").textContent = "إضافة منتج";
+            document.getElementById("editProductId").value = "";
+            document.getElementById("prodCode").value = "";
+            document.getElementById("prodName").value = "";
+            document.getElementById("prodPrice").value = "";
+            document.getElementById("prodUnit").value = "للقطعة";
+            document.getElementById("prodImage").value = "";
+            fillProductCategorySelect(currentCategory !== "all" ? currentCategory : CATEGORIES[0]?.id);
+            previewProductImageUrl();
+            openModal("productModal");
+        }
 
-                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'config');
-                onSnapshot(settingsRef, (snap) => {
-                    if (snap.exists() && snap.data().adminPin) {
-                        adminPin = String(snap.data().adminPin);
-                        try { localStorage.setItem('onprint_admin_pin', adminPin); } catch (_) {}
-                    }
-                }, (err) => console.error("Settings snapshot error:", err));
+        function openEditProductModal(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById("productModalTitle").textContent = "تعديل منتج";
+            document.getElementById("editProductId").value = p.id;
+            document.getElementById("prodCode").value = p.code || "";
+            document.getElementById("prodName").value = p.name || "";
+            document.getElementById("prodPrice").value = p.price || 0;
+            document.getElementById("prodUnit").value = p.unit || "للقطعة";
+            document.getElementById("prodImage").value = p.image || "";
+            fillProductCategorySelect(p.category);
+            previewProductImageUrl();
+            openModal("productModal");
+        }
 
-                const dealersRef = collection(db, 'artifacts', appId, 'public', 'data', 'dealers');
-                onSnapshot(dealersRef, (snap) => {
-                    dealers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalDealers();
-                    if (activeDealer) {
-                        const updated = dealers.find(d => d.id === activeDealer.id);
-                        if (!updated || updated.active === false) {
-                            activeDealer = null;
-                            updateRoleUI();
-                            showToast('تم إيقاف حساب التاجر الخاص بك', true);
-                        } else {
-                            activeDealer = updated;
-                            updateRoleUI();
-                        }
-                    }
-                    if (!document.getElementById('dealersModal').classList.contains('hidden')) {
-                        renderDealersList();
-                    }
-                }, (err) => console.error("Dealers snapshot error:", err));
-
-                const productsRef = collection(db, 'artifacts', appId, 'public', 'data', 'products');
-                let didSeedCheck = false;
-
-                onSnapshot(productsRef, async (snapshot) => {
-                    if (snapshot.empty && !didSeedCheck) {
-                        didSeedCheck = true;
-                        setSyncStatus('جاري تجهيز الـ 30 منتج...', 'bg-sky-500');
-                        await seedIfEmpty(productsRef);
-                        return;
-                    }
-                    products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    saveLocalProducts();
-                    setSyncStatus('متصل ومحدّث لحظياً', 'bg-emerald-500');
-                    renderProducts();
-                }, (err) => {
-                    console.error("Products snapshot error:", err);
-                    setSyncStatus('تعذر الاتصال بالخادم', 'bg-rose-500');
-                });
-
-            } catch (err) {
-                console.error("Init error:", err);
-                setSyncStatus('وضع غير متصل (محلي)', 'bg-rose-500');
+        function handleProductImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            compressImage(file, 900, 0.82, (dataUrl) => {
+                document.getElementById("prodImage").value = dataUrl;
+                previewProductImageUrl();
+            });
+        }
+        function clearProductImage() {
+            document.getElementById("prodImage").value = "";
+            document.getElementById("prodImageFile").value = "";
+            previewProductImageUrl();
+        }
+        function previewProductImageUrl() {
+            const val = document.getElementById("prodImage").value.trim();
+            const box = document.getElementById("prodImagePreviewBox");
+            const img = document.getElementById("prodImagePreview");
+            if (val) {
+                img.src = val;
+                box.classList.remove("hidden");
+            } else {
+                img.src = "";
+                box.classList.add("hidden");
             }
         }
 
-        window.addEventListener('DOMContentLoaded', initApp);
+        function saveProduct() {
+            const id = document.getElementById("editProductId").value;
+            const data = {
+                id: id || "p_" + Date.now(),
+                category: document.getElementById("prodCategory").value,
+                code: document.getElementById("prodCode").value.trim() || "OP",
+                unit: document.getElementById("prodUnit").value.trim() || "للقطعة",
+                name: document.getElementById("prodName").value.trim(),
+                price: Number(document.getElementById("prodPrice").value) || 0,
+                image: document.getElementById("prodImage").value.trim()
+            };
+            if (!data.name) { showToast("اكتب اسم المنتج أولاً"); return; }
+            if (id) {
+                const idx = products.findIndex(p => p.id === id);
+                if (idx >= 0) products[idx] = data;
+            } else {
+                products.unshift(data);
+            }
+            if (window._saveProductToCloud) window._saveProductToCloud(data);
+            closeModal("productModal");
+            renderCategories();
+            renderHeroShowcase();
+            renderProducts();
+            showToast("تم حفظ المنتج");
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(p => p.id !== id);
+            if (window._deleteProductFromCloud) window._deleteProductFromCloud(id);
+            renderCategories();
+            renderHeroShowcase();
+            renderProducts();
+            showToast("تم حذف المنتج");
+        }
+
+        // التجار
+        function openDealersModal() {
+            renderDealersList();
+            openModal("dealersModal");
+        }
+        function addDealer() {
+            const name = document.getElementById("dealerNameInput").value.trim();
+            const code = document.getElementById("dealerCodeNewInput").value.trim().toUpperCase();
+            const discount = Number(document.getElementById("dealerDiscInput").value) || 0;
+            if (!name || !code) { showToast("أدخل اسم التاجر والكود"); return; }
+            dealers.push({ name, code, discount });
+            localStorage.setItem("op_dealers", JSON.stringify(dealers));
+            document.getElementById("dealerNameInput").value = "";
+            document.getElementById("dealerCodeNewInput").value = "";
+            document.getElementById("dealerDiscInput").value = "";
+            renderDealersList();
+            showToast("تمت إضافة التاجر");
+        }
+        function removeDealer(code) {
+            dealers = dealers.filter(d => d.code !== code);
+            localStorage.setItem("op_dealers", JSON.stringify(dealers));
+            renderDealersList();
+        }
+        function renderDealersList() {
+            const box = document.getElementById("dealersList");
+            box.innerHTML = dealers.map(d => `
+                <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+                    <span>${d.name} — <span class="text-[#0d90bc]">${d.code}</span> (${d.discount}%-)</span>
+                    <button onclick="removeDealer('${d.code}')" class="text-rose-600 hover:underline">حذف</button>
+                </div>
+            `).join("");
+        }
+
+        // السلة والواتساب
+        function addToCart(productId) {
+            const p = products.find(x => x.id === productId);
+            if (!p) return;
+            const existing = cart.find(item => item.id === productId);
+            if (existing) existing.qty += 1;
+            else cart.push({ id: p.id, name: p.name, code: p.code, price: Number(p.price) || 0, qty: 1 });
+            saveCart();
+            showToast("تمت الإضافة إلى السلة");
+        }
+        function updateCartQty(id, delta) {
+            const item = cart.find(x => x.id === id);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) cart = cart.filter(x => x.id !== id);
+            saveCart();
+            renderCart();
+        }
+        function clearCart() {
+            cart = [];
+            saveCart();
+            renderCart();
+        }
+        function saveCart() {
+            localStorage.setItem("op_cart", JSON.stringify(cart));
+            const totalQty = cart.reduce((s, x) => s + x.qty, 0);
+            document.getElementById("cartCount").textContent = totalQty;
+        }
+        function openCartModal() {
+            renderCart();
+            openModal("cartModal");
+        }
+        function renderCart() {
+            const box = document.getElementById("cartItems");
+            if (!cart.length) {
+                box.innerHTML = `<p class="text-center text-slate-400 text-sm font-bold py-8">السلة فارغة</p>`;
+                document.getElementById("cartTotal").textContent = "0 ج.م";
+                return;
+            }
+            let total = 0;
+            box.innerHTML = cart.map(item => {
+                const unitPrice = getEffectivePrice(item.price);
+                const line = unitPrice * item.qty;
+                total += line;
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div>
+                            <p class="font-extrabold text-slate-900">${item.name}</p>
+                            <p class="text-slate-500 font-bold">${unitPrice.toFixed(0)} ج.م × ${item.qty} = <span class="text-[#0d90bc]">${line.toFixed(0)} ج.م</span></p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border font-black">-</button>
+                            <span class="font-black w-5 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white border font-black">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("cartTotal").textContent = `${total.toFixed(0)} ج.م`;
+        }
+        function sendCartToWhatsApp() {
+            if (!cart.length) { showToast("السلة فارغة"); return; }
+            let total = 0;
+            const lines = cart.map((item, i) => {
+                const price = getEffectivePrice(item.price);
+                const sub = price * item.qty;
+                total += sub;
+                return `${i + 1}. ${item.name} (${item.code || "OP"}) — العدد: ${item.qty} — ${sub.toFixed(0)} ج.م`;
+            });
+            const roleText = role === "dealer" && activeDealer ? `تاجر: ${activeDealer.name} (${activeDealer.code})` : "عميل";
+            const message = `طلب جديد من كتالوج أون برنت (${roleText}):\n\n${lines.join("\n")}\n\nالإجمالي: ${total.toFixed(0)} ج.م`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(message).catch(() => {});
+            }
+            window.open(whatsappLink || DEFAULT_WHATSAPP, "_blank");
+            showToast("تم نسخ تفاصيل الطلب وفتح واتساب");
+        }
+
+        // مزامنة السحابة
+        window._syncProductsFromCloud = (list) => {
+            products = list || [];
+            renderCategories();
+            renderHeroShowcase();
+            renderProducts();
+        };
+        window._syncSettingsFromCloud = (data) => {
+            if (!data) return;
+            if (data.whatsappLink) { whatsappLink = data.whatsappLink; localStorage.setItem("op_wa", whatsappLink); }
+            if (typeof data.customLogo === "string") { customLogo = data.customLogo; localStorage.setItem("op_logo", customLogo); applyLogoUI(); }
+            if (typeof data.customHeroBanner === "string") { customHeroBanner = data.customHeroBanner; localStorage.setItem("op_banner", customHeroBanner); applyHeroBannerUI(); }
+            if (Array.isArray(data.categories) && data.categories.length) {
+                CATEGORIES.length = 0;
+                data.categories.forEach(c => CATEGORIES.push(c));
+                renderCategories();
+            }
+        };
+
+        window.onload = () => {
+            applyLogoUI();
+            applyHeroBannerUI();
+            updateRoleUI();
+            saveCart();
+            renderCategories();
+            renderHeroShowcase();
+            renderProducts();
+        };
     </script>
 </body>
 </html>
