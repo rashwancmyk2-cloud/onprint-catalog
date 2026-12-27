@@ -41,7 +41,7 @@
         .product-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
         .product-card:active { transform: scale(0.99); }
         .product-img-wrap {
-            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
         }
     </style>
 </head>
@@ -200,7 +200,7 @@
                         <button type="button" onclick="clearFormImage()" class="text-[11px] font-bold text-rose-600 hover:underline">إزالة الصورة</button>
                     </div>
                     <div class="flex items-center gap-3">
-                        <div id="formImagePreview" class="w-16 h-16 rounded-xl bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
+                        <div id="formImagePreview" class="w-16 h-16 rounded-xl bg-white border border-slate-300 flex items-center justify-center text-slate-400 overflow-hidden shrink-0">
                             <i class="fa-regular fa-image text-xl"></i>
                         </div>
                         <div class="flex-1 space-y-1.5">
@@ -432,6 +432,16 @@
         const LOCAL_CLOUD_KEY = 'onprint_cloud_config_v1';
         const LOCAL_APPID_KEY = 'onprint_cloud_appid_v1';
 
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDbCgRmeBNwbVMhJHLokU6mNZtkOJn3pmc",
+            authDomain: "on-print-co.firebaseapp.com",
+            projectId: "on-print-co",
+            storageBucket: "on-print-co.firebasestorage.app",
+            messagingSenderId: "908312596232",
+            appId: "1:908312596232:web:61814359cfeedb771be6bd",
+            measurementId: "G-D5Q4KQE38B"
+        };
+
         let savedCloudConfig = null;
         let savedAppId = null;
         try {
@@ -441,7 +451,7 @@
         } catch (_) {}
 
         let appId = savedAppId || (typeof __app_id !== 'undefined' ? __app_id : 'onprint-catalog-app');
-        let firebaseConfig = savedCloudConfig || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+        let firebaseConfig = savedCloudConfig || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG);
 
         let db = null;
         let auth = null;
@@ -593,13 +603,19 @@
                     const basePrice = Number(item.price);
                     if (activeDealer && activeDealer.discountPercent > 0) {
                         const discounted = Math.round(basePrice * (1 - activeDealer.discountPercent / 100));
+                        const saved = Math.max(0, basePrice - discounted);
                         priceDisplay = `
-                            <div class="flex flex-col">
-                                <span class="text-[11px] text-slate-400 line-through code-font font-semibold">${basePrice.toLocaleString('en-US')} ج.م</span>
-                                <div class="flex items-center gap-1.5">
+                            <div class="flex flex-col gap-0.5">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[11px] text-slate-400 line-through code-font font-semibold">${basePrice.toLocaleString('en-US')} ج.م</span>
+                                    <span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                        خصم ${activeDealer.discountPercent}%
+                                    </span>
+                                </div>
+                                <div class="flex items-baseline gap-1.5">
                                     <span class="code-font text-xl font-extrabold text-emerald-700">${discounted.toLocaleString('en-US')}</span>
                                     <span class="text-xs font-bold text-emerald-600">ج.م</span>
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">-${activeDealer.discountPercent}%</span>
+                                    ${saved > 0 ? `<span class="text-[10px] font-bold text-emerald-700/80">(وفرت ${saved.toLocaleString('en-US')} ج.م)</span>` : ''}
                                 </div>
                             </div>
                         `;
@@ -613,12 +629,12 @@
                     : (item.unit && item.unit.includes('طقم') ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-slate-100 text-slate-600 border-slate-200');
 
                 const imgHtml = item.image
-                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-44 object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                       <div class="hidden w-full h-44 flex flex-col items-center justify-center text-slate-400">
+                    ? `<img src="${item.image}" alt="${escapeHtml(item.name)}" class="w-full h-56 object-contain p-2 bg-white" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                       <div class="hidden w-full h-56 flex flex-col items-center justify-center text-slate-400">
                            <i class="fa-regular fa-image text-3xl mb-1.5"></i>
                            <span class="text-[11px] font-bold">لا توجد صورة</span>
                        </div>`
-                    : `<div class="w-full h-44 flex flex-col items-center justify-center text-slate-400">
+                    : `<div class="w-full h-56 flex flex-col items-center justify-center text-slate-400">
                            <i class="fa-regular fa-image text-3xl mb-1.5"></i>
                            <span class="text-[11px] font-bold">لا توجد صورة</span>
                        </div>`;
@@ -644,7 +660,7 @@
 
                 return `
                     <article class="product-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md flex flex-col">
-                        <div class="product-img-wrap relative overflow-hidden">
+                        <div class="product-img-wrap relative overflow-hidden border-b border-slate-100 flex items-center justify-center">
                             ${imgHtml}
                             <button onclick="copyCode('${escapeHtml(item.code)}')" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-slate-900/85 hover:bg-slate-900 text-white code-font text-xs font-bold shadow flex items-center gap-1.5 transition" title="اضغط لنسخ الكود">
                                 <span>${escapeHtml(item.code)}</span>
@@ -970,7 +986,7 @@
                 localStorage.removeItem(LOCAL_APPID_KEY);
             } catch (_) {}
             appId = typeof __app_id !== 'undefined' ? __app_id : 'onprint-catalog-app';
-            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+            firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : DEFAULT_FIREBASE_CONFIG;
             db = null;
             currentUser = null;
             closeCloudSettingsModal();
@@ -984,7 +1000,7 @@
         function updateFormImagePreview(src) {
             const box = document.getElementById('formImagePreview');
             if (src) {
-                box.innerHTML = `<img src="${src}" alt="معاينة" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fa-regular fa-image text-xl\\'></i>';">`;
+                box.innerHTML = `<img src="${src}" alt="معاينة" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<i class=\\'fa-regular fa-image text-xl\\'></i>';">`;
             } else {
                 box.innerHTML = `<i class="fa-regular fa-image text-xl"></i>`;
             }
@@ -1185,12 +1201,13 @@
         }
 
         async function initApp() {
+            // عرض المنتجات فوراً حتى قبل اكتمال الاتصال بالسحابة
             products = loadLocalProducts();
             dealers = loadLocalDealers();
+            renderProducts();
 
             if (!firebaseConfig) {
                 setSyncStatus('وضع محلي محفوظ', 'bg-amber-500');
-                renderProducts();
                 return;
             }
 
@@ -1259,7 +1276,6 @@
             } catch (err) {
                 console.error("Init error:", err);
                 setSyncStatus('وضع غير متصل (محلي)', 'bg-rose-500');
-                renderProducts();
             }
         }
 
